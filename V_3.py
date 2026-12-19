@@ -30,6 +30,7 @@ class Flight(BaseFlight):
         self.delay = delay
 
     def __str__(self) -> str:
+        '''возвращает строку с описанием рейса'''
         return (
             f"рейс {self._flight_uuid} ({self.airline}): "
             f"{self.origin} => {self.destination}, "
@@ -37,12 +38,13 @@ class Flight(BaseFlight):
         )
 
     def __eq__(self, other) -> bool:
+        '''сравниеваем два рейса по flight_uuid'''
         if not isinstance(other, Flight):
             return False
         return self._flight_uuid == other._flight_uuid
 
 def load_data(filepath: str) -> list:
-    '''чтение JSON-файла с обработкой ошибок (FileNotFoundError, JSONDecodeError)'''
+    '''чтение JSON-файла с обработкой ошибок'''
     try:
         with open(filepath, "r", encoding="utf-8") as file:
             data = json.load(file)
@@ -74,6 +76,7 @@ def create_flights(raw_flights: list) -> list:
 
 def count_flights_by_airline(flights: list) -> dict:
     '''1. количество рейсов по каждой авиакомпании'''
+    '''считаем сколько рейсов у каждой авиакомпании и возвращаем словарь'''
     counts = defaultdict(int)
     for flight in flights:
         counts[flight.airline] += 1
@@ -88,6 +91,7 @@ def average_delay_by_airline(flights: list) -> dict:
         delay_sum[flight.airline] += flight.delay
         counts[flight.airline] += 1
 
+    '''делим сумму на количество и округляем до двух знаков  через round'''
     return {
         airline: round(delay_sum[airline] / counts[airline], 2)
         for airline in delay_sum
@@ -112,10 +116,11 @@ def find_max_delay_flights(flights: list) -> list:
     return [str(flight) for flight in flights if flight.delay == max_delay]
 
 def save_result(result: dict, filepath: str) -> None:
-    '''запись результата в JSON с utf-8, ensure_ascii=False и indent'''
+    '''запись результата в JSON с utf-8, ensure_ascii=False и indent, чтоб русский текст не норм отображался'''
     try:
         with open(filepath, "w", encoding="utf-8") as file:
             json.dump(result, file, ensure_ascii=False, indent=4)
+    '''на всякий случай'''
     except OSError as e:
         print(f"ошибка записи файла: {e}")
 
